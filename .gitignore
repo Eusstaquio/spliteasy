@@ -1,0 +1,25 @@
+# Dependencias
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Cliente de Prisma generado (se crea con `npx prisma generate`)
+/src/generated/
+
+# Base de datos local (SQLite)
+*.db
+*.db-journal
+
+# Variables de entorno (pueden contener secretos)
+.env
+.env.local
+
+# macOS
+.DS_Store
+
+# Logs
+npm-debug.log*
