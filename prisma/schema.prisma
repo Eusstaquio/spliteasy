@@ -1,0 +1,45 @@
+// Modelo de datos de SplitEasy.
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// Un grupo de personas que comparten gastos (un viaje, un piso, una cena...).
+model Group {
+  id           String        @id @default(cuid())
+  name         String
+  currency     String        @default("$")
+  createdAt    DateTime      @default(now())
+  participants Participant[]
+  expenses     Expense[]
+}
+
+// Una persona dentro de un grupo. No es un usuario con login: solo un nombre.
+model Participant {
+  id           String    @id @default(cuid())
+  name         String
+  groupId      String
+  group        Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  paidExpenses Expense[]
+}
+
+// Un gasto pagado por un participante. En la v1 se reparte a partes iguales
+// entre TODOS los participantes del grupo.
+model Expense {
+  id          String      @id @default(cuid())
+  description String
+  // Guardamos el importe en CENTAVOS (entero) para evitar errores de redondeo
+  // de los decimales en coma flotante: 0.1 + 0.2 !== 0.3 en JavaScript.
+  amount      Int
+  createdAt   DateTime    @default(now())
+  groupId     String
+  group       Group       @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  paidById    String
+  paidBy      Participant @relation(fields: [paidById], references: [id])
+}
