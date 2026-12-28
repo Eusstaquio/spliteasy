@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Group {
+  id           String        @id @default(cuid())
+  name         String
+  currency     String        @default("$")
+  createdAt    DateTime      @default(now())
+  participants Participant[]
+  expenses     Expense[]
+}
+
+// Just a name within a group, not a user account.
+model Participant {
+  id           String    @id @default(cuid())
+  name         String
+  groupId      String
+  group        Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  paidExpenses Expense[]
+}
+
+// In v1 every expense is split equally among all the group's participants.
+model Expense {
+  id          String      @id @default(cuid())
+  description String
+  // Integer cents, to avoid floating-point rounding errors.
+  amount      Int
+  createdAt   DateTime    @default(now())
+  groupId     String
+  group       Group       @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  paidById    String
+  paidBy      Participant @relation(fields: [paidById], references: [id])
+}
